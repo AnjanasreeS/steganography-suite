@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Steganography Suite</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-dark: #121212;
+            --secondary-dark: #1e1e1e;
+            --tertiary-dark: #2d2d2d;
+            --accent-purple: #8a2be2;
+            --accent-purple-light: #9b4de9;
+            --text-primary: #f8f9fa;
+            --text-secondary: #adb5bd;
+        }
+        
+        body {
+            background-color: var(--primary-dark);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 280px;
+            background-color: var(--secondary-dark);
+            padding: 20px 0;
+            border-right: 1px solid #333;
+            overflow-y: auto;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 20px;
+            padding-bottom: 60px;
+        }
+        
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #333;
+            margin-bottom: 20px;
+        }
+        
+        .nav-link {
+            color: var(--text-secondary);
+            padding: 12px 20px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+            margin: 5px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-primary);
+            background-color: rgba(138, 43, 226, 0.1);
+            border-left-color: var(--accent-purple);
+        }
+        
+        .nav-link.active {
+            background-color: rgba(138, 43, 226, 0.2);
+        }
+        
+        .nav-link i {
+            width: 24px;
+            text-align: center;
+            margin-right: 10px;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .card {
+            background-color: var(--secondary-dark);
+            border: 1px solid #444;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--accent-purple), #6a0dad);
+            color: white;
+            font-weight: 600;
+            border-bottom: 1px solid #444;
+        }
+        
+        .form-control, .form-select {
+            background-color: var(--tertiary-dark);
+            border: 1px solid #444;
+            color: var(--text-primary);
+            padding: 12px;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            background-color: var(--tertiary-dark);
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 0.25rem rgba(138, 43, 226, 0.25);
+            color: var(--text-primary);
+        }
+        
+        .form-label {
+            color: var(--text-primary);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-purple), #6a0dad);
+            border: none;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(138, 43, 226, 0.3);
+        }
+        
+        .btn-primary:hover, .btn-primary:focus {
+            background: linear-gradient(135deg, var(--accent-purple-light), #7b2cbf);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(138, 43, 226, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(138, 43, 226, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            box-shadow: 0 4px 6px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(135deg, #34ce57, #24b58d);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(40, 167, 69, 0.4);
+        }
+        
+        .result-area {
+            background: linear-gradient(135deg, var(--tertiary-dark), #363636);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid var(--accent-purple);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .loading {
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            padding: 20px;
+            color: var(--text-primary);
+            text-align: center;
+        }
+        
+        .file-upload {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-upload-btn {
+            background: linear-gradient(135deg, var(--tertiary-dark), #363636);
+            border: 1px solid #555;
+            color: var(--text-primary);
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .file-upload-btn:hover {
+            background: linear-gradient(135deg, #363636, #444);
+            border-color: var(--accent-purple);
+        }
+        
+        .file-upload input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .cli-terminal {
+            background-color: #1a1a1a;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            padding: 15px;
+            border-radius: 8px;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        
+        .cli-input {
+            background-color: #1a1a1a;
+            color: #00ff00;
+            border: 1px solid #444;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            width: 100%;
+            border-radius: 4px;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .processing {
+            animation: pulse 1.5s infinite;
+        }
+        
+        .tab-content {
+            padding: 15px;
+        }
+        
+        .nav-pills .nav-link {
+            color: var(--text-secondary);
+            margin-right: 10px;
+            transition: all 0.3s ease;
+            border-radius: 5px;
+            border: none;
+        }
+        
+        .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+            background-color: var(--accent-purple);
+            color: white;
+            box-shadow: 0 4px 8px rgba(138, 43, 226, 0.3);
+        }
+        
+        .nav-pills .nav-link:hover:not(.active) {
+            background-color: var(--tertiary-dark);
+            color: var(--text-primary);
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 220px;
+            }
+            
+            .main-content {
+                margin-left: 220px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            body {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3 class="d-flex align-items-center">
+                <i class="bi bi-shield-lock-fill me-2" style="color: var(--accent-purple);"></i>
+                StegoVault
+            </h3>
+            <p class="text-secondary mb-0">Hide messages securely</p>
+        </div>
+        
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" href="#" data-section="image">
+                    <i class="bi bi-image"></i> Image Steganography
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-section="audio">
+                    <i class="bi bi-music-note-beamed"></i> Audio Steganography
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-section="video">
+                    <i class="bi bi-camera-reels"></i> Video Steganography
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-section="text">
+                    <i class="bi bi-text-paragraph"></i> Text Steganography
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-section="cli">
+                    <i class="bi bi-terminal"></i> CLI Interface
+                </a>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <!-- Image Steganography Section -->
+        <div class="section active" id="image-section">
+            <h2 class="mb-4"><i class="bi bi-image me-2"></i>Image Steganography</h2>
+            
+            <div class="card">
+                <div class="card-header">Encode Message in Image</div>
+                <div class="card-body">
+                    <form id="image-encode-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="encode-image" class="form-label">Select Image</label>
+                                    <div class="file-upload">
+                                        <button class="file-upload-btn py-2" type="button">
+                                            <i class="bi bi-cloud-arrow-up me-2"></i>Choose Image File
+                                        </button>
+                                        <input class="form-control" type="file" id="encode-image" accept=".png,.jpg,.jpeg,.bmp" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="image-message" class="form-label">Secret Message</label>
+                                    <textarea class="form-control" id="image-message" rows="3" required placeholder="Enter your secret message here"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="image-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="image-password" required placeholder="Enter a strong password">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="image-filename" class="form-label">Output Filename</label>
+                                    <input type="text" class="form-control" id="image-filename" value="encoded_image.png">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="image-lsb" class="form-label">LSB Bits to Use</label>
+                                    <select class="form-select" id="image-lsb">
+                                        <option value="1">1 Bit (Lowest capacity, highest quality)</option>
+                                        <option value="2" selected>2 Bits (Recommended)</option>
+                                        <option value="3">3 Bits</option>
+                                        <option value="4">4 Bits (Highest capacity, lower quality)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="bi bi-gear-fill me-2"></i>Encode Message
+                        </button>
+                    </form>
+                    
+                    <div class="loading mt-4" id="image-encode-loading">
+                        <div class="processing text-center">
+                            <i class="bi bi-arrow-repeat" style="font-size: 2rem;"></i>
+                            <p class="mt-2">Processing... Please wait.</p>
+                        </div>
+                    </div>
+                    
+                    <div id="image-encode-result" class="result-area" style="display: none;">
+                        <h5><i class="bi bi-check-circle-fill text-success me-2"></i>Encoding Successful!</h5>
+                        <p id="image-encode-message" class="mb-3"></p>
+                        <a id="image-download-link" href="#" class="btn btn-success">
+                            <i class="bi bi-download me-2"></i>Download Encoded Image
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">Decode Message from Image</div>
+                <div class="card-body">
+                    <form id="image-decode-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="decode-image" class="form-label">Select Encoded Image</label>
+                                    <div class="file-upload">
+                                        <button class="file-upload-btn py-2" type="button">
+                                            <i class="bi bi-cloud-arrow-up me-2"></i>Choose Image File
+                                        </button>
+                                        <input class="form-control" type="file" id="decode-image" accept=".png,.jpg,.jpeg,.bmp" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="image-decode-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="image-decode-password" required placeholder="Enter the password used for encoding">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="image-decode-lsb" class="form-label">LSB Bits Used</label>
+                                    <select class="form-select" id="image-decode-lsb">
+                                        <option value="1">1 Bit</option>
+                                        <option value="2" selected>2 Bits</option>
+                                        <option value="3">3 Bits</option>
+                                        <option value="4">4 Bits</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="bi bi-search me-2"></i>Decode Message
+                        </button>
+                    </form>
+                    
+                    <div class="loading mt-4" id="image-decode-loading">
+                        <div class="processing text-center">
+                            <i class="bi bi-arrow-repeat" style="font-size: 2rem;"></i>
+                            <p class="mt-2">Processing... Please wait.</p>
+                        </div>
+                    </div>
+                    
+                    <div id="image-decode-result" class="result-area" style="display: none;">
+                        <h5><i class="bi bi-chat-square-text-fill me-2"></i>Decoded Message:</h5>
+                        <p id="image-decode-message" class="p-3 bg-dark rounded"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Audio Steganography Section -->
+        <div class="section" id="audio-section">
+            <h2 class="mb-4"><i class="bi bi-music-note-beamed me-2"></i>Audio Steganography</h2>
+            
+            <div class="card">
+                <div class="card-header">Encode Message in Audio</div>
+                <div class="card-body">
+                    <form id="audio-encode-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="encode-audio" class="form-label">Select Audio File (WAV)</label>
+                                    <div class="file-upload">
+                                        <button class="file-upload-btn py-2" type="button">
+                                            <i class="bi bi-cloud-arrow-up me-2"></i>Choose Audio File
+                                        </button>
+                                        <input class="form-control" type="file" id="encode-audio" accept=".wav" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="audio-message" class="form-label">Secret Message</label>
+                                    <textarea class="form-control" id="audio-message" rows="3" required placeholder="Enter your secret message here"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="audio-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="audio-password" required placeholder="Enter a strong password">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="audio-filename" class="form-label">Output Filename</label>
+                                    <input type="text" class="form-control" id="audio-filename" value="encoded_audio.wav">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="audio-lsb" class="form-label">LSB Bits to Use</label>
+                                    <select class="form-select" id="audio-lsb">
+                                        <option value="1">1 Bit (Lowest capacity, highest quality)</option>
+                                        <option value="2" selected>2 Bits (Recommended)</option>
+                                        <option value="3">3 Bits</option>
+                                        <option value="4">4 Bits (Highest capacity, lower quality)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="bi bi-gear-fill me-2"></i>Encode Message
+                        </button>
+                    </form>
+                    
+                    <div class="loading mt-4" id="audio-encode-loading">
+                        <div class="processing text-center">
+                            <i class="bi bi-arrow-repeat" style="font-size: 2rem;"></i>
+                            <p class="mt-2">Processing... Please wait.</p>
+                        </div>
+                    </div>
+                    
+                    <div id="audio-encode-result" class="result-area" style="display: none;">
+                        <h5><i class="bi bi-check-circle-fill text-success me-2"></i>Encoding Successful!</h5>
+                        <p id="audio-encode-message" class="mb-3"></p>
+                        <a id="audio-download-link" href="#" class="btn btn-success">
+                            <i class="bi bi-download me-2"></i>Download Encoded Audio
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">Decode Message from Audio</div>
+                <div class="card-body">
+                    <form id="audio-decode-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="decode-audio" class="form-label">Select Encoded Audio File</label>
+                                    <div class="file-upload">
+                                        <button class="file-upload-btn py-2" type="button">
+                                            <i class="bi bi-cloud-arrow-up me-2"></i>Choose Audio File
+                                        </button>
+                                        <input class="form-control" type="file" id="decode-audio" accept=".wav" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="audio-decode-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="audio-decode-password" required placeholder="Enter the password used for encoding">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="audio-decode-lsb" class="form-label">LSB Bits Used</label>
+                                    <select class="form-select" id="audio-decode-lsb">
+                                        <option value="1">1 Bit</option>
+                                        <option value="2" selected>2 Bits</option>
+                                        <option value="3">3 Bits</option>
+                                        <option value="4">4 Bits</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="bi bi-search me-2"></i>Decode Message
+                        </button>
+                    </form>
+                    
+                    <div class="loading mt-4" id="audio-decode-loading">
+                        <div class="processing text-center">
+                            <i class="bi bi-arrow-repeat" style="font-size: 2rem;"></i>
+                            <p class="mt-2">Processing... Please wait.</p>
+                        </div>
+                    </div>
+                    
+                    <div id="audio-decode-result" class="result-area" style="display: none;">
+                        <h5><i class="bi bi-chat-square-text-fill me-2"></i>Decoded Message:</h5>
+                        <p id="audio-decode-message" class="p-3 bg-dark rounded"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video Steganography Section -->
+        <div class="section" id="video-section">
+            <h2 class="mb-4"><i class="bi bi-camera-reels me-2"></i>Video Steganography</h2>
+            
+            <div class="card">
+                <div class="card-header">Encode Message in Video</div>
+                <div class="card-body">
+                    <form id="video-encode-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="encode-video" class="form-label">Select Video File</label>
+                                    <div class="file-upload">
+                                        <button class="file-upload-btn py-2" type="button">
+                                            <i class="bi bi-cloud-arrow-up me-2"></i>Choose Video File
+                                        </button>
+                                        <input class="form-control" type="file" id="encode-video" accept=".mp4,.avi,.mov" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="video-message" class="form-label">Secret Message</label>
+                                    <textarea class="form-control" id="video-message" rows="3" required placeholder="Enter your secret message here"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="video-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="video-password" required placeholder="Enter a strong password">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="video-filename" class="form-label">Output Filename</label>
+                                    <input type="text" class="form-control" id="video-filename" value="encoded_video.avi">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="video-lsb" class="form-label">LSB Bits to Use</label>
+                                    <select class="form-select" id="video-lsb">
+                                        <option value="1">1 Bit (Lowest capacity, highest quality)</option>
+                                        <option value="2" selected>2 Bits (Recommended)</option>
+                                        <option value="3">3 Bits</option>
+                                        <option value="4">4 Bits (Highest capacity, lower quality)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="bi bi-gear-fill me-2"></i>Encode Message
+                        </button>
+                    </form>
+                    
+                    <div class="loading mt-4" id="video-encode-loading">
+                        <div class="processing text-center">
+                            <i class="bi bi-arrow-repeat" style="font-size: 2rem;"></i>
+                            <p class="mt-2">Processing... Please wait.</p>
+                        </div>
+                    </div>
+                    
+                    <div id="video-encode-result" class="result-area" style="display: none;">
+                        <h5><i class="bi bi-check-circle-fill text-success me-2"></i>Encoding Successful!</h5>
+                        <p id="video-encode-message" class="mb-3"></p>
+                        <a id="video-download-link" href="#" class="btn btn-success">
+                            <i class="bi bi-download me-2"></i>Download Encoded Video
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">Decode Message from Video</div>
+                <div class="card-body">
+                    <form id="video-decode-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="decode-video" class="form-label">Select Encoded Video File</label>
+                                    <div class="file-upload">
+                                        <button class="file-upload-btn py-2" type="button">
+                                            <i class="bi bi-cloud-arrow-up me-2"></i>Choose Video File
+                                        </button>
+                                        <input class="form-control" type="file" id="decode-video" accept=".mp4,.avi,.mov" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="video-decode-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="video-decode-password" required placeholder="Enter the password used for encoding">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="video-decode-lsb" class="form-label">LSB Bits Used</label>
+                                    <select class="form-select" id="video-decode-lsb">
+                                        <option value="1">1 Bit</option>
+                                        <option value="2" selected>2 Bits</option>
+                                        <option value="3">3 Bits</option>
+                                        <option value="4">4 Bits</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="bi bi-search me-2"></i>Decode Message
+                        </button>
+                    </form>
+                    
+                    <div class="loading mt-4" id="video-decode-loading">
+                        <div class="processing text-center">
+                            <i class="bi bi-arrow-repeat" style="font-size: 2rem;"></i>
+                            <p class="mt-2">Processing... Please wait.</p>
+                        </div>
+                    </div>
+                    
+                    <div id="video-decode-result" class="result-area" style="display: none;">
+                        <h5><i class="bi bi-chat-square-text-fill me-2"></i>Decoded Message:</h5>
+                        <p id="video-decode-message" class="p-3 bg-dark rounded"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Text Steganography Section -->
+        <div class="section" id="text-section">
+            <h2 class="mb-4"><i class="bi bi-text-paragraph me-2"></i>Text Steganography</h2>
+            
+            <div class="card">
+                <div class="card-header">Encode Message in Text</div>
+                <div class="card-body">
+                    <form id="text-encode-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="cover-text" class="form-label">Cover Text</label>
+                                    <textarea class="form-control" id="cover-text" rows="3" required placeholder="Enter the text that will contain your hidden message"></textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="text-message" class="form-label">Secret Message</label>
+                                    <textarea class="form-control" id="text-message" rows="3" required placeholder="Enter your secret message here"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="text-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="text-password" required placeholder="Enter a strong password">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="text-method" class="form-label">Encoding Method</label>
+                                    <select class="form-select" id="text-method">
+                                        <option value="zero-width">Zero-Width Characters (Stealthy)</option>
+                                        <option value="whitespace">Whitespace Encoding</option>
+                                        <option value="unicode">Unicode Homoglyphs</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="bi bi-gear-fill me-2"></i>Encode Message
+                        </button>
+                    </form>
+                    
+                    <div class="loading mt-4" id="text-encode-loading">
+                        <div class="processing text-center">
+                            <i class="bi bi-arrow-repeat" style="font-size: 2rem;"></i>
+                            <p class="mt-2">Processing... Please wait.</p>
+                        </div>
+                    </div>
+                    
+                    <div id="text-encode-result" class="result-area" style="display: none;">
+                        <h5><i class="bi bi-check-circle-fill text-success me-2"></i>Encoded Text:</h5>
+                        <div class="p-3 bg-dark rounded">
+                            <p id="text-encoded-output" class="mb-0"></p>
+                        </div>
+                        <button class="btn btn-outline-light mt-3" onclick="copyToClipboard('text-encoded-output')">
+                            <i class="bi bi-clipboard me-2"></i>Copy to Clipboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">Decode Message from Text</div>
+                <div class="card-body">
+                    <form id="text-decode-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="encoded-text" class="form-label">Encoded Text</label>
+                                    <textarea class="form-control" id="encoded-text" rows="3" required placeholder="Paste the text containing a hidden message"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="text-decode-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="text-decode-password" required placeholder="Enter the password used for encoding">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="text-decode-method" class="form-label">Decoding Method</label>
+                                    <select class="form-select" id="text-decode-method">
+                                        <option value="zero-width">Zero-Width Characters</option>
+                                        <option value="whitespace">Whitespace Encoding</option>
+                                        <option value="unicode">Unicode Homoglyphs</option>
+                                        <option value="auto">Auto-Detect</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="bi bi-search me-2"></i>Decode Message
+                        </button>
+                    </form>
+                    
+                    <div class="loading mt-4" id="text-decode-loading">
+                        <div class="processing text-center">
+                            <i class="bi bi-arrow-repeat" style="font-size: 2rem;"></i>
+                            <p class="mt-2">Processing... Please wait.</p>
+                        </div>
+                    </div>
+                    
+                    <div id="text-decode-result" class="result-area" style="display: none;">
+                        <h5><i class="bi bi-chat-square-text-fill me-2"></i>Decoded Message:</h5>
+                        <p id="text-decoded-output" class="p-3 bg-dark rounded"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CLI Interface Section -->
+        <div class="section" id="cli-section">
+            <h2 class="mb-4"><i class="bi bi-terminal me-2"></i>Command Line Interface</h2>
+            
+            <div class="card">
+                <div class="card-header">Web-based CLI</div>
+                <div class="card-body">
+                    <div class="cli-terminal" id="cli-output">
+                        <div>Advanced Steganography Suite CLI v1.0</div>
+                        <div>Type 'help' for available commands</div>
+                        <div>> </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input type="text" class="cli-input" id="cli-input" placeholder="Enter command...">
+                        <button class="btn btn-primary" type="button" id="cli-execute">Execute</button>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h5>Available Commands:</h5>
+                        <ul class="list-group">
+                            <li class="list-group-item bg-dark text-light">
+                                <code>encode image [file] [message] [password] [--bits=2]</code> - Encode a message in an image
+                            </li>
+                            <li class="list-group-item bg-dark text-light">
+                                <code>decode image [file] [password] [--bits=2]</code> - Decode a message from an image
+                            </li>
+                            <li class="list-group-item bg-dark text-light">
+                                <code>encode audio [file] [message] [password] [--bits=2]</code> - Encode a message in an audio file
+                            </li>
+                            <li class="list-group-item bg-dark text-light">
+                                <code>decode audio [file] [password] [--bits=2]</code> - Decode a message from an audio file
+                            </li>
+                            <li class="list-group-item bg-dark text-light">
+                                <code>encode text [cover_text] [message] [password] [--method=zero-width]</code> - Encode a message in text
+                            </li>
+                            <li class="list-group-item bg-dark text-light">
+                                <code>decode text [encoded_text] [password] [--method=auto]</code> - Decode a message from text
+                            </li>
+                            <li class="list-group-item bg-dark text-light">
+                                <code>clear</code> - Clear the terminal
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Store the last encoded messages to simulate decoding
+        let lastVideoMessage = '';
+        let lastAudioMessage = '';
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize loading states as hidden
+            document.querySelectorAll('.loading').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            // Sidebar navigation
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Update active states
+                    document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show the corresponding section
+                    const sectionId = this.getAttribute('data-section');
+                    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                    document.getElementById(`${sectionId}-section`).classList.add('active');
+                });
+            });
+            
+            // File input styling
+            document.querySelectorAll('input[type="file"]').forEach(input => {
+                input.addEventListener('change', function() {
+                    const button = this.previousElementSibling;
+                    if (this.files.length > 0) {
+                        button.innerHTML = `<i class="bi bi-check-circle-fill text-success me-2"></i>${this.files[0].name}`;
+                    } else {
+                        button.innerHTML = `<i class="bi bi-cloud-arrow-up me-2"></i>Choose File`;
+                    }
+                });
+            });
+            
+            // Image steganography
+            document.getElementById('image-encode-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                encodeImage();
+            });
+            
+            document.getElementById('image-decode-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                decodeImage();
+            });
+            
+            // Audio steganography
+            document.getElementById('audio-encode-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                encodeAudio();
+            });
+            
+            document.getElementById('audio-decode-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                decodeAudio();
+            });
+            
+            // Video steganography
+            document.getElementById('video-encode-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                encodeVideo();
+            });
+            
+            document.getElementById('video-decode-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                decodeVideo();
+            });
+            
+            // Text steganography
+            document.getElementById('text-encode-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                encodeText();
+            });
+            
+            document.getElementById('text-decode-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                decodeText();
+            });
+            
+            // CLI functionality
+            document.getElementById('cli-execute').addEventListener('click', executeCliCommand);
+            document.getElementById('cli-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    executeCliCommand();
+                }
+            });
+            
+            // Copy to clipboard function
+            window.copyToClipboard = function(elementId) {
+                const text = document.getElementById(elementId).textContent;
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Text copied to clipboard!');
+                });
+            };
+            
+            // Image functions
+            function encodeImage() {
+                const formData = new FormData();
+                formData.append('image', document.getElementById('encode-image').files[0]);
+                formData.append('message', document.getElementById('image-message').value);
+                formData.append('password', document.getElementById('image-password').value);
+                formData.append('filename', document.getElementById('image-filename').value);
+                formData.append('lsb_bits', document.getElementById('image-lsb').value);
+                
+                document.getElementById('image-encode-loading').style.display = 'block';
+                document.getElementById('image-encode-result').style.display = 'none';
+                
+                fetch('/encode_image', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('image-encode-loading').style.display = 'none';
+                    if (data.success) {
+                        document.getElementById('image-encode-message').textContent = 
+                            `Message encoded successfully. File saved as ${data.filename}`;
+                        document.getElementById('image-download-link').href = `/download/${data.filename}`;
+                        document.getElementById('image-encode-result').style.display = 'block';
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('image-encode-loading').style.display = 'none';
+                    alert('Error: ' + error);
+                });
+            }
+            
+            function decodeImage() {
+                const formData = new FormData();
+                formData.append('image', document.getElementById('decode-image').files[0]);
+                formData.append('password', document.getElementById('image-decode-password').value);
+                formData.append('lsb_bits', document.getElementById('image-decode-lsb').value);
+                
+                document.getElementById('image-decode-loading').style.display = 'block';
+                document.getElementById('image-decode-result').style.display = 'none';
+                
+                fetch('/decode_image', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('image-decode-loading').style.display = 'none';
+                    if (data.success) {
+                        document.getElementById('image-decode-message').textContent = data.message;
+                        document.getElementById('image-decode-result').style.display = 'block';
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('image-decode-loading').style.display = 'none';
+                    alert('Error: ' + error);
+                });
+            }
+            
+            // Audio functions
+function encodeAudio() {
+    const audioFile = document.getElementById('encode-audio').files[0];
+    if (!audioFile) {
+        alert('Please select an audio file.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('audio', audioFile);
+    formData.append('message', document.getElementById('audio-message').value);
+    formData.append('password', document.getElementById('audio-password').value);
+    formData.append('filename', document.getElementById('audio-filename').value);
+    formData.append('lsb_bits', document.getElementById('audio-lsb').value);
+
+    document.getElementById('audio-encode-loading').style.display = 'block';
+    document.getElementById('audio-encode-result').style.display = 'none';
+
+    fetch('/encode_audio', { method: 'POST', body: formData })
+      .then((res) => res.json())
+      .then((data) => {
+          document.getElementById('audio-encode-loading').style.display = 'none';
+          if (data.success) {
+              document.getElementById('audio-encode-message').textContent =
+                  `Message encoded successfully. File saved as ${data.filename}`;
+              const link = document.getElementById('audio-download-link');
+              link.href = `/download/${encodeURIComponent(data.filename)}`;
+              link.setAttribute('download', data.filename);
+              document.getElementById('audio-encode-result').style.display = 'block';
+          } else {
+              alert('Error: ' + data.error);
+          }
+      })
+      .catch((err) => {
+          document.getElementById('audio-encode-loading').style.display = 'none';
+          alert('Error: ' + err.message);
+      });
+}
+
+function decodeAudio() {
+    const audioFile = document.getElementById('decode-audio').files[0];
+    if (!audioFile) {
+        alert('Please select an encoded audio file.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('audio', audioFile);
+    formData.append('password', document.getElementById('audio-decode-password').value);
+    formData.append('lsb_bits', document.getElementById('audio-decode-lsb').value);
+
+    document.getElementById('audio-decode-loading').style.display = 'block';
+    document.getElementById('audio-decode-result').style.display = 'none';
+
+    fetch('/decode_audio', { method: 'POST', body: formData })
+      .then((res) => res.json())
+      .then((data) => {
+          document.getElementById('audio-decode-loading').style.display = 'none';
+          if (data.success) {
+              document.getElementById('audio-decode-message').textContent = data.message;
+              document.getElementById('audio-decode-result').style.display = 'block';
+          } else {
+              alert('Error: ' + data.error);
+          }
+      })
+      .catch((err) => {
+          document.getElementById('audio-decode-loading').style.display = 'none';
+          alert('Error: ' + err.message);
+      });
+}
+
+function encodeVideo() {
+    const videoFile = document.getElementById('encode-video').files[0];
+    if (!videoFile) {
+        alert('Please select a video file.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('video', videoFile);
+    formData.append('message', document.getElementById('video-message').value);
+    formData.append('password', document.getElementById('video-password').value);
+    formData.append('filename', document.getElementById('video-filename').value);
+    formData.append('lsb_bits', document.getElementById('video-lsb').value);
+
+    document.getElementById('video-encode-loading').style.display = 'block';
+    document.getElementById('video-encode-result').style.display = 'none';
+
+    fetch('/encode_video', { method: 'POST', body: formData })
+      .then((res) => res.json())
+      .then((data) => {
+          document.getElementById('video-encode-loading').style.display = 'none';
+          if (data.success) {
+              document.getElementById('video-encode-message').textContent =
+                  `Message encoded successfully. File saved as ${data.filename}`;
+              const link = document.getElementById('video-download-link');
+              link.href = `/download/${encodeURIComponent(data.filename)}`;
+              link.setAttribute('download', data.filename);
+              document.getElementById('video-encode-result').style.display = 'block';
+          } else {
+              alert('Error: ' + data.error);
+          }
+      })
+      .catch((err) => {
+          document.getElementById('video-encode-loading').style.display = 'none';
+          alert('Error: ' + err.message);
+      });
+}
+
+function decodeVideo() {
+    const videoFile = document.getElementById('decode-video').files[0];
+    if (!videoFile) {
+        alert('Please select an encoded video file.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('video', videoFile);
+    formData.append('password', document.getElementById('video-decode-password').value);
+    formData.append('lsb_bits', document.getElementById('video-decode-lsb').value);
+
+    document.getElementById('video-decode-loading').style.display = 'block';
+    document.getElementById('video-decode-result').style.display = 'none';
+
+    fetch('/decode_video', { method: 'POST', body: formData })
+      .then((res) => res.json())
+      .then((data) => {
+          document.getElementById('video-decode-loading').style.display = 'none';
+          if (data.success) {
+              document.getElementById('video-decode-message').textContent = data.message;
+              document.getElementById('video-decode-result').style.display = 'block';
+          } else {
+              alert('Error: ' + data.error);
+          }
+      })
+      .catch((err) => {
+          document.getElementById('video-decode-loading').style.display = 'none';
+          alert('Error: ' + err.message);
+      });
+}
+            
+            // Text functions
+            function encodeText() {
+                const formData = new FormData();
+                formData.append('cover_text', document.getElementById('cover-text').value);
+                formData.append('message', document.getElementById('text-message').value);
+                formData.append('password', document.getElementById('text-password').value);
+                formData.append('method', document.getElementById('text-method').value);
+                
+                document.getElementById('text-encode-loading').style.display = 'block';
+                document.getElementById('text-encode-result').style.display = 'none';
+                
+                fetch('/encode_text', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('text-encode-loading').style.display = 'none';
+                    if (data.success) {
+                        document.getElementById('text-encoded-output').textContent = data.encoded_text;
+                        document.getElementById('text-encode-result').style.display = 'block';
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('text-encode-loading').style.display = 'none';
+                    alert('Error: ' + error);
+                });
+            }
+            
+            function decodeText() {
+                const formData = new FormData();
+                formData.append('encoded_text', document.getElementById('encoded-text').value);
+                formData.append('password', document.getElementById('text-decode-password').value);
+                formData.append('method', document.getElementById('text-decode-method').value);
+                
+                document.getElementById('text-decode-loading').style.display = 'block';
+                document.getElementById('text-decode-result').style.display = 'none';
+                
+                fetch('/decode_text', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('text-decode-loading').style.display = 'none';
+                    if (data.success) {
+                        document.getElementById('text-decoded-output').textContent = data.message;
+                        document.getElementById('text-decode-result').style.display = 'block';
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('text-decode-loading').style.display = 'none';
+                    alert('Error: ' + error);
+                });
+            }
+            
+            // CLI function
+            function executeCliCommand() {
+                const input = document.getElementById('cli-input');
+                const command = input.value.trim();
+                
+                if (!command) return;
+                
+                // Add command to output
+                const output = document.getElementById('cli-output');
+                output.innerHTML += `<div>$ ${command}</div>`;
+                
+                // Process command
+                const parts = command.split(' ');
+                const cmd = parts[0].toLowerCase();
+                
+                switch(cmd) {
+                    case 'help':
+                        output.innerHTML += `<div>Available commands:</div>`;
+                        output.innerHTML += `<div>  encode image [file] [message] [password] [--bits=2]</div>`;
+                        output.innerHTML += `<div>  decode image [file] [password] [--bits=2]</div>`;
+                        output.innerHTML += `<div>  encode audio [file] [message] [password] [--bits=2]</div>`;
+                        output.innerHTML += `<div>  decode audio [file] [password] [--bits=2]</div>`;
+                        output.innerHTML += `<div>  encode text [cover_text] [message] [password] [--method=zero-width]</div>`;
+                        output.innerHTML += `<div>  decode text [encoded_text] [password] [--method=auto]</div>`;
+                        output.innerHTML += `<div>  clear - Clear the terminal</div>`;
+                        break;
+                        
+                    case 'clear':
+                        output.innerHTML = `<div>Advanced Steganography Suite CLI v1.0</div><div>Type 'help' for available commands</div>`;
+                        break;
+                        
+                    case 'encode':
+                    case 'decode':
+                        output.innerHTML += `<div>Processing ${command}...</div>`;
+                        // In a real implementation, you would send this to the server
+                        // and process it as a CLI command
+                        setTimeout(() => {
+                            output.innerHTML += `<div>This is a simulation. In a real implementation, the CLI command would be processed.</div>`;
+                            output.innerHTML += `<div>> </div>`;
+                            output.scrollTop = output.scrollHeight;
+                        }, 1000);
+                        break;
+                        
+                    default:
+                        output.innerHTML += `<div>Unknown command: ${cmd}. Type 'help' for available commands.</div>`;
+                }
+                
+                output.innerHTML += `<div>> </div>`;
+                output.scrollTop = output.scrollHeight;
+                
+                // Clear input
+                input.value = '';
+            }
+        });
+    </script>
+</body>
+</html>
